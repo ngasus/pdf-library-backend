@@ -6,6 +6,7 @@ const cors = require("cors");
 const multer = require("multer");
 const http = require("http");
 const { Server } = require("socket.io");
+const path = require("path"); // ✅ ADDED
 
 const cloudinary = require("cloudinary").v2;
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
@@ -19,6 +20,9 @@ const io = new Server(server, {
 
 app.use(cors());
 app.use(express.json());
+
+// ✅ SERVE FRONTEND (ADDED)
+app.use(express.static(path.join(__dirname, "public")));
 
 
 // ================== MONGODB ==================
@@ -43,7 +47,7 @@ const Book = mongoose.model("Book", {
 // 🔥 UPDATED MODEL (USERNAME ADDED)
 const Message = mongoose.model("Message", {
   sender: String,
-  username: String,   // ✅ ADDED
+  username: String,
   text: String,
   room: String,
   time: {
@@ -87,9 +91,12 @@ function formatBook(book) {
 
 
 // ================== ROUTES ==================
-app.get("/", (req, res) => {
-  res.send("Backend is running 🚀");
-});
+
+// ❌ REMOVED THIS BLOCK AS YOU SAID
+// app.get("/", (req, res) => {
+//   res.send("Backend is running 🚀");
+// });
+
 
 // 📤 Upload PDF
 app.post("/upload", upload.single("pdf"), async (req, res) => {
@@ -131,7 +138,7 @@ app.get("/books/:room", async (req, res) => {
 });
 
 
-// 📥 Messages (unchanged logic + safe limit)
+// 📥 Messages
 app.get("/messages/:room", async (req, res) => {
   try {
     const messages = await Message.find({ room: req.params.room })
@@ -201,7 +208,7 @@ app.patch("/book/move/:id", async (req, res) => {
 });
 
 
-// ================== MESSAGE DELETE (NEW) ==================
+// ================== MESSAGE DELETE ==================
 
 app.delete("/message/:id", async (req, res) => {
   try {
@@ -237,7 +244,7 @@ io.on("connection", (socket) => {
     try {
       const msg = await Message.create({
         sender: data.sender,
-        username: data.username,   // ✅ ADDED
+        username: data.username,
         text: data.text,
         room: data.room
       });
@@ -245,7 +252,7 @@ io.on("connection", (socket) => {
       const formattedMsg = {
         _id: msg._id,
         sender: msg.sender,
-        username: msg.username,   // ✅ ADDED
+        username: msg.username,
         text: msg.text,
         room: msg.room,
         time: msg.time
