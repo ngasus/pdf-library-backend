@@ -87,7 +87,9 @@ function formatBook(book) {
 
 
 // ================== ROUTES ==================
-
+app.get("/", (req, res) => {
+  res.send("Backend is running 🚀");
+});
 
 // 📤 Upload PDF
 app.post("/upload", upload.single("pdf"), async (req, res) => {
